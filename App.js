@@ -1,20 +1,58 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer } from "@react-navigation/native";
 
-export default function App() {
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import Home from "./screens/Home";
+import Add from "./screens/Add";
+import { useEffect } from "react";
+import { initTable } from "./screens/database";
+
+const Tabs = createBottomTabNavigator();
+
+const App = () => {
+  useEffect(() => {
+    initTable().catch((error) => console.error("Init failed:", error));
+    console.log("Inited table in App!");
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
-}
+    <NavigationContainer>
+      <Tabs.Navigator
+        screenOptions={{
+          tabBarActiveBackgroundColor: "#ffc02cff",
+          tabBarActiveTintColor: "#000000ff",
+          tabBarInactiveTintColor: "#db9602ff",
+        }}
+      >
+        <Tabs.Screen
+          name="Home"
+          component={Home}
+          options={{
+            tabBarLabel: "HOME",
+            tabBarIcon: ({ color }) => (
+              <MaterialCommunityIcons
+                name="home-circle"
+                size={24}
+                color={color}
+              />
+            ),
+          }}
+        />
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+        <Tabs.Screen
+          name="Add"
+          component={Add}
+          options={{
+            tabBarLabel: "Add",
+            tabBarIcon: ({ color }) => (
+              <Ionicons name="add-circle" size={24} color="color" />
+            ),
+          }}
+        />
+      </Tabs.Navigator>
+    </NavigationContainer>
+  );
+};
+
+export default App;
